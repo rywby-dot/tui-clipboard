@@ -2,6 +2,30 @@
 
 umask 077
 
+case ${1:-} in
+-prtoggle|-prmode)
+    pause_file="${XDG_RUNTIME_DIR:-$HOME}/.tuicl-paused"
+    if [[ $1 == -prmode ]]; then
+        [[ -f $pause_file ]] && exit 0
+        exec cliphist store
+    fi
+    if [[ -f $pause_file ]]; then
+        rm -f -- "$pause_file" || exit
+        state=OFF
+        icon=input-keyboard
+    else
+        : > "$pause_file" || exit
+        wl-copy --clear || exit
+        state=ON
+        icon=security-low
+    fi
+    if command -v notify-send >/dev/null; then
+        notify-send -i "$icon" "Cliphist" "Private mode $state"
+    fi
+    exit 0
+    ;;
+esac
+
 highlight_links() {
 perl -pe '
 s{\[\[ binary data [^]]* (\d+x\d+) \]\]$}{"\e[38;2;240;192;192m Image ${1}\e[0m"}ge;

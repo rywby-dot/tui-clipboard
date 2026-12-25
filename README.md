@@ -28,9 +28,11 @@ In the left list, ` Image 1920x1080` is highlighted in pink, and `links` are 
 This script works on Wayland. To save clipboard contents to `cliphist`, add these commands to your Wayland compositor's autostart configuration:
 
 ```
-wl-paste --type text --watch cliphist store
-wl-paste --type image --watch cliphist store
+wl-paste --type text --watch tuicl -prmode
+wl-paste --type image --watch tuicl -prmode
 ```
+
+Replace any existing clipboard watchers and stop the old processes. A watcher running `cliphist store` directly will keep recording even in private mode. Make sure your compositor can find `tuicl` in its `PATH`.
 
 The exact autostart syntax depends on your compositor. Both commands must remain running in the background while your Wayland session is active.
 
@@ -63,6 +65,8 @@ git clone https://github.com/rywby-dot/tui-clipboard.git
 cd tui-clipboard
 make install
 ```
+Run `make install` again after updating the script to refresh the installed copy.
+
 **Make sure `~/.local/bin` is included in your `PATH`.**
 **Add**
 ```
@@ -93,4 +97,14 @@ Press `ctrl+h` to open `help menu`
 
 # Private Mode
 
-*In private mode, copied text is not saved to cliphist. This can be useful when copying passwords, for example. See [README_PrivateMode.md](private-mode/README_PrivateMode.md).*
+With both watchers configured as shown above, toggle private mode with:
+
+```sh
+tuicl -prtoggle
+```
+
+The first run pauses recording and clears the current clipboard. Run the same command again to resume recording.
+
+While paused, you can still copy and paste text and images. The watchers skip new entries. Run `tuicl` to browse existing history as usual.
+
+The pause flag lives in `$XDG_RUNTIME_DIR/.tuicl-paused` (or `$HOME/.tuicl-paused` if the runtime directory is unset). Desktop notifications are optional and use `notify-send`.
